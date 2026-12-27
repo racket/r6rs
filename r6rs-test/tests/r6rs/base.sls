@@ -1363,6 +1363,15 @@
     (test/exn (fac -3) &assertion)
     (test/exn (fac -3) &message)
 
+    ;; assert returns the value of its expression when it is true
+    (test (assert #t) #t)
+    (test (assert 5) 5)
+    (test (assert (memv 2 '(1 2 3))) '(2 3))
+    (test/exn (assert #f) &assertion)
+    (test/exn (assert #f) &message)
+    (test/exn (assert (odd? 4)) &assertion)
+    (test/exn (assert (odd? 4)) &message)
+
     ;; 11.15
     (test (apply + (list 3 4))               7)
     (test/approx ((compose sqrt *) 12 75)    30)
