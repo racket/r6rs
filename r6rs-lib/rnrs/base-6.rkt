@@ -11,7 +11,8 @@
          (for-syntax r6rs/private/reconstruct)
          (prefix-in r5rs: r5rs)
          (only-in r6rs/private/readtable rx:number)
-         scheme/bool)
+         scheme/bool
+         syntax/location)
 
 (provide 
 
@@ -443,9 +444,25 @@
     who
     irritants)))
 
-(define-syntax-rule (assert expr)
-  (unless expr
-    (assertion-violation #f "assertion failed")))
+;; R6RS 11.14: a true value is returned from `assert`; otherwise
+;; an assertion violation is raised.  Since `assert` is syntax, report
+;; the expression and its source location.
+(define-syntax (assert stx)
+  (syntax-case stx ()
+    [(_ expr)
+     #`(let ([v expr])
+         (if v
+             v
+             (assertion-failed 'expr (quote-srcloc #,stx))))]))
+
+(define (assertion-failed expr loc)
+  (let ([where (srcloc->string loc)])
+    (assertion-violation #f
+                         (format "~aassertion failed: ~s"
+                                 (if where
+                                     (string-append where ": ")
+                                     "")
+                                 expr))))
 
 ;; ----------------------------------------
 ;; quasiquote generalization
